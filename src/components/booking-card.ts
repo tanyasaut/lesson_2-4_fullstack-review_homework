@@ -1,4 +1,5 @@
 import type { Booking } from '../../shared/booking.ts';
+import { SLOT_LABELS } from '../../shared/slots.ts';
 
 export class BookingCard extends HTMLElement {
   private heading = document.createElement('h2');
@@ -28,6 +29,7 @@ export class BookingCard extends HTMLElement {
     this.bookingId = value.id;
     this.heading.textContent = value.name;
     this.detail.textContent = `${value.seats} участн. Статус: ${value.status}`;
+    SLOT_LABELS[value.slot];
   }
 
   private handleRefresh = () => {
