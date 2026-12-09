@@ -5,9 +5,22 @@ import { getFreeSeats } from '../shared/availability.ts';
 import { store } from './store.ts';
 import { HttpError } from './http.ts';
 
-// Чтение уже работает. Параметр url понадобится только для бонуса Д1.
-export async function listBookings(_url: URL): Promise<Booking[]> {
-  return store.list();
+export async function listBookings(url: URL): Promise<Booking[]> {
+  const slots = url.searchParams.getAll('slot');
+
+  if (slots.length === 0) {
+    return store.list();
+  }
+
+  if (
+    slots.length !== 1 ||
+    (slots[0] !== 'morning' && slots[0] !== 'evening')
+  ) {
+    throw new HttpError(400, 'INVALID_FILTER', 'Некорректный фильтр сеанса.');
+  }
+
+  const bookings = await store.list();
+  return bookings.filter((booking) => booking.slot === slots[0]);
 }
 
 // HW-Б2: создание заявки. Тело запроса — недоверенный unknown.
