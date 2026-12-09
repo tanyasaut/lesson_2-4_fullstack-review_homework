@@ -3,8 +3,7 @@ import logoUrl from './workshop.svg';
 import type { Booking, BookingInput } from '../shared/booking.ts';
 import { SLOT_CAPACITY } from '../shared/slots.ts';
 import { getFreeSeats } from '../shared/availability.ts';
-import { getBookings } from './api.ts';
-import { createBooking, cancelBooking } from './api.ts';
+import { ApiError, getBookings, createBooking, cancelBooking } from './api.ts';
 import { BookingCard } from './components/booking-card.ts';
 
 function find<T extends Element>(selector: string): T {
@@ -105,6 +104,13 @@ async function submitBooking(): Promise<void> {
     return;
   }
 
+  const freeSeats = getFreeSeats(bookings, input.slot);
+
+  if (input.seats > freeSeats) {
+    show(`Недостаточно свободных мест. Доступно: ${freeSeats}.`, true);
+    return;
+  } 
+
   setBusy(true);
   show('Создаём заявку…');
 
@@ -116,6 +122,14 @@ async function submitBooking(): Promise<void> {
     show('Заявка успешно создана.');
   } catch (error) {
     show(`Не удалось создать заявку. ${reason(error)}`, true);
+
+    if (error instanceof ApiError && error.status === 409) {
+      try {
+        bookings = await getBookings();
+        render();
+      } catch {
+      }
+    }
   } finally {
     setBusy(false);
   }
