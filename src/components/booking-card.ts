@@ -28,8 +28,7 @@ export class BookingCard extends HTMLElement {
   set booking(value: Booking) {
     this.bookingId = value.id;
     this.heading.textContent = value.name;
-    this.detail.textContent = `${value.seats} участн. Статус: ${value.status}`;
-    SLOT_LABELS[value.slot];
+        this.detail.textContent = `${value.seats} участн. Сеанс: ${SLOT_LABELS[value.slot]}. Статус: ${value.status}`;
   }
 
   private handleRefresh = () => {
