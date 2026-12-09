@@ -1,9 +1,10 @@
 import './style.css';
 import logoUrl from './workshop.svg';
-import type { Booking } from '../shared/booking.ts';
+import type { Booking, BookingInput } from '../shared/booking.ts';
 import { SLOT_CAPACITY } from '../shared/slots.ts';
 import { getFreeSeats } from '../shared/availability.ts';
 import { getBookings } from './api.ts';
+import { createBooking, cancelBooking } from './api.ts';
 import { BookingCard } from './components/booking-card.ts';
 
 function find<T extends Element>(selector: string): T {
@@ -72,12 +73,72 @@ async function loadBookings(): Promise<void> {
 
 // HW-Б4: прочитать форму, отправить POST, обновить список и форму.
 async function submitBooking(): Promise<void> {
-  show('Создание заявки ещё не подключено. Требования — в assignment.md.', true);
+  if (busy) return;
+
+  const data = new FormData(form);
+  const name = data.get('name');
+  const seats = data.get('seats');
+  const slot = data.get('slot');
+
+  if (
+    typeof name !== 'string' ||
+    typeof seats !== 'string' ||
+    (slot !== 'morning' && slot !== 'evening')
+  ) {
+    show('Проверьте заполнение формы.', true);
+    return;
+  }
+
+  const input: BookingInput = {
+    name: name.trim(),
+    seats: Number(seats),
+    slot,
+  };
+
+  if (
+    !input.name ||
+    !Number.isInteger(input.seats) ||
+    input.seats < 1 ||
+    input.seats > 4
+  ) {
+    show('Укажите имя и количество участников от 1 до 4.', true);
+    return;
+  }
+
+  setBusy(true);
+  show('Создаём заявку…');
+
+  try {
+    const booking = await createBooking(input);
+    bookings = [...bookings, booking];
+    render();
+    form.reset();
+    show('Заявка успешно создана.');
+  } catch (error) {
+    show(`Не удалось создать заявку. ${reason(error)}`, true);
+  } finally {
+    setBusy(false);
+  }
 }
 
-// HW-Б4: отправить PATCH по событию booking-cancel и обновить карточку.
-async function cancel(_id: string): Promise<void> {
-  show('Отмена ещё не подключена. Требования — в assignment.md.', true);
+async function cancel(id: string): Promise<void> {
+  if (busy) return;
+
+  setBusy(true);
+  show('Отменяем заявку…');
+
+  try {
+    const updatedBooking = await cancelBooking(id);
+    bookings = bookings.map((booking) =>
+      booking.id === id ? updatedBooking : booking
+    );
+    render();
+    show('Заявка отменена.');
+  } catch (error) {
+    show(`Не удалось отменить заявку. ${reason(error)}`, true);
+  } finally {
+    setBusy(false);
+  }
 }
 
 form.addEventListener('submit', (event) => {
@@ -85,5 +146,20 @@ form.addEventListener('submit', (event) => {
   if (!busy) void submitBooking();
 });
 list.addEventListener('booking-refresh', () => { void loadBookings(); });
+
+list.addEventListener('booking-cancel', (event) => {
+  if (!(event instanceof CustomEvent)) return;
+
+  const detail: unknown = event.detail;
+  if (
+    typeof detail !== 'object' ||
+    detail === null ||
+    !('id' in detail) ||
+    typeof detail.id !== 'string'
+  ) return;
+
+  if (!busy) void cancel(detail.id);
+});
+
 refresh.addEventListener('click', () => { void loadBookings(); });
 void loadBookings();
