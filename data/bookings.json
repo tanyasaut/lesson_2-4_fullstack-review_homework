@@ -11,8 +11,32 @@
     "id": "b2",
     "name": "Иван",
     "seats": 1,
-    "status": "new",
+    "status": "cancelled",
     "source": "web",
     "slot": "evening"
+  },
+  {
+    "id": "340cdc7d-1f8a-4bea-9a27-01cab6a5bbe0",
+    "name": "Тест POST",
+    "seats": 2,
+    "slot": "morning",
+    "status": "new",
+    "source": "web"
+  },
+  {
+    "id": "897cda91-c486-46b2-8955-cf29ccc1e828",
+    "name": "Последнее место",
+    "seats": 1,
+    "slot": "morning",
+    "status": "new",
+    "source": "web"
+  },
+  {
+    "id": "e4a1e886-b486-4636-bd71-d1ff86d57e05",
+    "name": "Проверка свободных мест",
+    "seats": 4,
+    "slot": "evening",
+    "status": "new",
+    "source": "web"
   }
 ]

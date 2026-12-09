@@ -39,11 +39,22 @@ export async function getBookings(): Promise<Booking[]> {
   return parseBookings(await request('/api/bookings'));
 }
 
-// HW-Б4: запросы по контракту API из assignment.md.
-export async function createBooking(_input: BookingInput): Promise<Booking> {
-  throw new Error('Создание заявки ещё не подключено.');
+export async function createBooking(input: BookingInput): Promise<Booking> {
+  const result = await request('/api/bookings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+
+  return parseBookings([result])[0];
 }
 
-export async function cancelBooking(_id: string): Promise<Booking> {
-  throw new Error('Отмена заявки ещё не подключена.');
+export async function cancelBooking(id: string): Promise<Booking> {
+  const result = await request(`/api/bookings/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: 'cancelled' }),
+  });
+
+  return parseBookings([result])[0];
 }
